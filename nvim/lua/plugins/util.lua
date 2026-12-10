@@ -53,6 +53,20 @@ return {
 	{
 		"hattya/vcvars.vim",
 		lazy = true,
+		build = function(plugin)
+			local path = plugin.dir .. "/autoload/vcvars.vim"
+			local f = io.open(path, "r")
+			if f then
+				local content = f:read("*a")
+				f:close()
+				content = content:gsub("%$ProgramFiles%(x86%)", "getenv('ProgramFiles(x86)')")
+				f = io.open(path, "w")
+				if f then
+					f:write(content)
+					f:close()
+				end
+			end
+		end,
 		config = function()
 			-- https://stackoverflow.com/questions/14369032/how-do-i-set-up-vim-to-compile-using-visual-studio-2010s-c-compiler
 			local list = vim.fn["vcvars#list"]()
