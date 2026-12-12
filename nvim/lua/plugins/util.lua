@@ -53,21 +53,21 @@ return {
 	{
 		"hattya/vcvars.vim",
 		lazy = true,
-		build = function(plugin)
-			local path = plugin.dir .. "/autoload/vcvars.vim"
-			local f = io.open(path, "r")
-			if f then
-				local content = f:read("*a")
-				f:close()
-				content = content:gsub("%$ProgramFiles%(x86%)", "getenv('ProgramFiles(x86)')")
-				f = io.open(path, "w")
-				if f then
-					f:write(content)
-					f:close()
+		config = function(plugin)
+			-- Neovim 0.13 stopped using 'isident' to parse environment variable names.
+			local script = "/autoload/vcvars.vim"
+			if vim.fn.has("nvim-0.13") == 1 and vim.fn.filereadable(plugin.dir .. script) == 1 then
+				local source = vim.fn.readblob(plugin.dir .. script)
+				local patched, count = source:gsub("%$ProgramFiles%(x86%)", "getenv('ProgramFiles(x86)')")
+				if count > 0 then
+					-- Keep Lazy's checkout clean and preserve the autoload path required by E746.
+					local path = vim.fn.tempname() .. script
+					vim.fn.mkdir(vim.fs.dirname(path), "p")
+					vim.fn.writefile(patched, path)
+					vim.cmd.source(path)
 				end
 			end
-		end,
-		config = function()
+
 			-- https://stackoverflow.com/questions/14369032/how-do-i-set-up-vim-to-compile-using-visual-studio-2010s-c-compiler
 			local list = vim.fn["vcvars#list"]()
 			if #list > 0 then
