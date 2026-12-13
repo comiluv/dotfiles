@@ -53,8 +53,13 @@ return {
 
 						pcall(vim.treesitter.start, event.buf)
 						-- vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-						vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-						vim.wo.foldmethod = "expr"
+						for _, win in ipairs(vim.fn.win_findbuf(event.buf)) do
+							local wo = vim.wo[win][0]
+							if not wo.diff then
+								wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+								wo.foldmethod = "expr"
+							end
+						end
 					end)
 				end,
 			})
