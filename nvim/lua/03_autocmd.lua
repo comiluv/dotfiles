@@ -51,7 +51,7 @@ local trim_exclusions = {
 autocmd("TextYankPost", {
 	group = augroup("HighlightYank"),
 	callback = function()
-		vim.hl.on_yank({
+		vim.hl.hl_op({
 			higroup = "IncSearch",
 			timeout = 40,
 		})
