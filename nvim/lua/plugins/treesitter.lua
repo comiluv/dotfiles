@@ -45,6 +45,20 @@ return {
 					end
 					local ft = event.match
 					local lang = vim.treesitter.language.get_lang(event.match)
+					if jit.os == "Windows" and not require("utils").is_loaded("vcvars.vim") then
+						-- Include parser dependencies, but skip query-only languages.
+						local config = require("nvim-treesitter.config")
+						local parsers = require("nvim-treesitter.parsers")
+						local installed = nvim_treesitter.get_installed()
+						local languages = config.norm_languages({ lang }, { unsupported = true })
+						for _, name in ipairs(languages) do
+							if parsers[name].install_info and not vim.list_contains(installed, name) then
+								require("lazy").load({ plugins = { "vcvars.vim" } })
+								break
+							end
+						end
+					end
+
 					nvim_treesitter.install({ lang }):await(function(err)
 						if err then
 							vim.notify("Treesitter install error for ft: " .. ft .. " err: " .. err)
